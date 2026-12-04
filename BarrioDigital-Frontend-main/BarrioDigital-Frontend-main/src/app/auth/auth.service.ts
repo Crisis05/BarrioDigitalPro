@@ -5,6 +5,7 @@ import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { MsalService } from '@azure/msal-angular';
 import { AuthenticationResult } from '@azure/msal-browser';
 import { environment } from '../../environments/environment';
+import { isMsalCryptoAvailable } from './msal-config';
 
 export interface UserProfile {
   username: string;
@@ -31,6 +32,9 @@ export class AuthService {
   }
 
   public async initMsal(): Promise<void> {
+    if (!isMsalCryptoAvailable()) {
+      return;
+    }
     try {
       await this.msalService.instance.initialize();
       const result: AuthenticationResult | null = await this.msalService.instance.handleRedirectPromise();
@@ -119,6 +123,9 @@ export class AuthService {
   }
 
   public async trySilentTokenRefresh(): Promise<boolean> {
+    if (!isMsalCryptoAvailable()) {
+      return false;
+    }
     try {
       await this.msalService.instance.initialize();
       const accounts = this.msalService.instance.getAllAccounts();
@@ -142,6 +149,12 @@ export class AuthService {
   }
 
   public async loginWithMicrosoft(): Promise<void> {
+    if (!isMsalCryptoAvailable()) {
+      throw new Error(
+        'Microsoft Entra ID requiere una conexión segura (HTTPS). Haz clic en "Cambiar a HTTPS" o ingresa usando https://' +
+          (typeof window !== 'undefined' ? window.location.hostname : '')
+      );
+    }
     try {
       await this.msalService.instance.initialize();
       await this.msalService.loginRedirect({

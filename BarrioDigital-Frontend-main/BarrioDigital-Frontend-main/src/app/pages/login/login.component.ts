@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { isMsalCryptoAvailable } from '../../auth/msal-config';
 
 @Component({
   selector: 'app-login',
@@ -32,6 +33,20 @@ import { AuthService } from '../../auth/auth.service';
                   Tu sesión previa ha expirado o el servidor se actualizó. Por favor, inicia sesión nuevamente para continuar.
                 </div>
                 <button type="button" class="btn-close" (click)="isExpiredNotice = false"></button>
+              </div>
+
+              <!-- Alerta de conexión HTTP sin WebCrypto -->
+              <div *ngIf="!hasCrypto" class="alert alert-info text-start mb-4" role="alert">
+                <div class="d-flex align-items-center mb-1">
+                  <i class="bi bi-shield-exclamation fs-5 me-2"></i>
+                  <strong>Conexión HTTP detectada</strong>
+                </div>
+                <div class="small mb-2">
+                  El inicio de sesión con Microsoft Entra ID requiere <strong>HTTPS</strong> para habilitar la criptografía del navegador.
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" (click)="switchToHttps()">
+                  <i class="bi bi-lock-fill me-1"></i> Cambiar a HTTPS ({{ httpsUrl }})
+                </button>
               </div>
 
               <!-- Alerta de error -->
@@ -102,6 +117,14 @@ export class LoginComponent implements OnInit {
   loading = false;
   errorMessage = '';
   isExpiredNotice = false;
+  hasCrypto = isMsalCryptoAvailable();
+  httpsUrl = typeof window !== 'undefined' ? `https://${window.location.hostname}/login` : 'https://localhost/login';
+
+  switchToHttps(): void {
+    if (typeof window !== 'undefined') {
+      window.location.href = `https://${window.location.hostname}${window.location.pathname}`;
+    }
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
