@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/requests/**").hasAnyRole("Admin", "Funcionario", "Vecino", "Auditor")
 
                         // Endpoints de catálogo (Catalog)
-                        .requestMatchers(HttpMethod.GET, "/api/catalog/**").hasAnyRole("Admin", "Funcionario", "Vecino")
+                        .requestMatchers(HttpMethod.GET, "/api/catalog/**").hasAnyRole("Admin", "Funcionario", "Vecino", "Auditor")
                         .requestMatchers(HttpMethod.POST, "/api/catalog/**").hasAnyRole("Admin", "Funcionario")
                         .requestMatchers(HttpMethod.PUT, "/api/catalog/**").hasAnyRole("Admin", "Funcionario")
                         .requestMatchers(HttpMethod.DELETE, "/api/catalog/**").hasRole("Admin")
