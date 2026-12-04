@@ -61,6 +61,13 @@ public class RabbitAdminConfig {
                 .build();
     }
 
+    @Bean
+    public TopicExchange topicExchange() {
+        return ExchangeBuilder.topicExchange("barriodigital.topic.exchange")
+                .durable(true)
+                .build();
+    }
+
     // ==========================================
     // Declaración de Colas Principales con DLQ
     // ==========================================

@@ -2,15 +2,17 @@ version: '3.8'
 
 services:
   # ==========================================
-  # BROKER DE MENSAJERÍA RABBITMQ
+  # CLÚSTER DE MENSAJERÍA RABBITMQ (2 NODOS)
   # ==========================================
   rabbitmq:
     image: rabbitmq:3-management
     container_name: barriodigital-rabbitmq
+    hostname: rabbitmq
     ports:
-      - "5672:5672"     # Puerto AMQP
+      - "5672:5672"     # Puerto AMQP Nodo 1
       - "15672:15672"   # Consola Web de Administración (guest/guest)
     environment:
+      RABBITMQ_ERLANG_COOKIE: "BARRIODIGITAL_CLUSTER_COOKIE"
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
       RABBITMQ_DEFAULT_VHOST: /
@@ -19,6 +21,38 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - barriodigital-net
+
+  rabbitmq-2:
+    image: rabbitmq:3-management
+    container_name: barriodigital-rabbitmq-2
+    hostname: rabbitmq-2
+    ports:
+      - "5673:5672"     # Puerto AMQP Nodo 2
+      - "15673:15672"   # Consola Web Nodo 2
+    environment:
+      RABBITMQ_ERLANG_COOKIE: "BARRIODIGITAL_CLUSTER_COOKIE"
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_VHOST: /
+    command: >
+      sh -c "docker-entrypoint.sh rabbitmq-server &
+      PID=$$!;
+      until rabbitmq-diagnostics -q ping; do sleep 2; done;
+      rabbitmqctl stop_app;
+      rabbitmqctl join_cluster rabbit@rabbitmq || true;
+      rabbitmqctl start_app;
+      wait $$PID"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     networks:
       - barriodigital-net
 

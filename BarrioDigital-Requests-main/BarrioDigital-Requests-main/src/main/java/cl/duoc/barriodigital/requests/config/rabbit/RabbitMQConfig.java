@@ -67,6 +67,20 @@ public class RabbitMQConfig {
                 .build();
     }
 
+    @Bean
+    public TopicExchange topicExchange() {
+        return ExchangeBuilder.topicExchange("barriodigital.topic.exchange")
+                .durable(true)
+                .build();
+    }
+
+    @Bean
+    public Binding topicStatusBinding(Queue statusQueue, TopicExchange topicExchange) {
+        return BindingBuilder.bind(statusQueue)
+                .to(topicExchange)
+                .with("request.#");
+    }
+
     // ==========================================
     // CASO DE USO 1: NOTIFICACIONES AL VECINO
     // ==========================================
