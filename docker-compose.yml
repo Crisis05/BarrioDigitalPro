@@ -16,6 +16,8 @@ services:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
       RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      - ./rabbitmq-cluster.conf:/etc/rabbitmq/conf.d/20-cluster.conf:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_running"]
       interval: 10s
@@ -36,14 +38,8 @@ services:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
       RABBITMQ_DEFAULT_VHOST: /
-    command: >
-      sh -c "docker-entrypoint.sh rabbitmq-server &
-      PID=$$!;
-      until rabbitmq-diagnostics -q ping; do sleep 2; done;
-      rabbitmqctl stop_app;
-      rabbitmqctl join_cluster rabbit@rabbitmq || true;
-      rabbitmqctl start_app;
-      wait $$PID"
+    volumes:
+      - ./rabbitmq-cluster.conf:/etc/rabbitmq/conf.d/20-cluster.conf:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_running"]
       interval: 10s
