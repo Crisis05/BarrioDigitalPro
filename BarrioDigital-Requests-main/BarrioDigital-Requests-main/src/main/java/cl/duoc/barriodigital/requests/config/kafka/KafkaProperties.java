@@ -13,6 +13,7 @@ public class KafkaProperties {
 
     private Topics topics = new Topics();
     private ConsumerGroups consumerGroups = new ConsumerGroups();
+    private int replicationFactor = 3;
 
     @Getter
     @Setter

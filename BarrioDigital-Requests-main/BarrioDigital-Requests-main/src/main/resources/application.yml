@@ -49,6 +49,7 @@ spring:
 # Configuración centralizada de Kafka y RabbitMQ para el microservicio de trámites
 barriodigital:
   kafka:
+    replication-factor: ${KAFKA_REPLICATION_FACTOR:3}
     topics:
       requests-events: ${KAFKA_TOPIC_REQUESTS:barriodigital.requests.events}
       analytics-metrics: ${KAFKA_TOPIC_ANALYTICS:barriodigital.analytics.metrics}

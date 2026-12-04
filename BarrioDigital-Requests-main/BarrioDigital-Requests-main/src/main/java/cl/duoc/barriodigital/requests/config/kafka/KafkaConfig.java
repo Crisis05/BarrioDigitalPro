@@ -62,7 +62,7 @@ public class KafkaConfig {
     /**
      * Tópico 1: Streaming de eventos de trámites (creación, cambio de estado, auditoría).
      * Particiones: 3 (distribución de carga entre consumidores)
-     * Replicación: 1 (entorno local / containerizado)
+     * Replicación: configurable (3 en clúster Docker)
      * Retención: 7 días (604800000 ms)
      * Cleanup Policy: delete
      */
@@ -70,7 +70,7 @@ public class KafkaConfig {
     public NewTopic requestsEventsTopic() {
         return TopicBuilder.name(kafkaProperties.getTopics().getRequestsEvents())
                 .partitions(3)
-                .replicas(1)
+                .replicas(kafkaProperties.getReplicationFactor())
                 .config(TopicConfig.RETENTION_MS_CONFIG, "604800000") // 7 días
                 .config(TopicConfig.CLEANUP_POLICY_CONFIG, TopicConfig.CLEANUP_POLICY_DELETE)
                 .build();
@@ -79,7 +79,7 @@ public class KafkaConfig {
     /**
      * Tópico 2: Streaming de métricas y analítica en tiempo real para panel de control.
      * Particiones: 3 (particionado por tipo de trámite)
-     * Replicación: 1
+     * Replicación: configurable (3 en clúster Docker)
      * Retención: 3 días (259200000 ms)
      * Cleanup Policy: delete
      */
@@ -87,7 +87,7 @@ public class KafkaConfig {
     public NewTopic analyticsMetricsTopic() {
         return TopicBuilder.name(kafkaProperties.getTopics().getAnalyticsMetrics())
                 .partitions(3)
-                .replicas(1)
+                .replicas(kafkaProperties.getReplicationFactor())
                 .config(TopicConfig.RETENTION_MS_CONFIG, "259200000") // 3 días
                 .config(TopicConfig.CLEANUP_POLICY_CONFIG, TopicConfig.CLEANUP_POLICY_DELETE)
                 .build();
