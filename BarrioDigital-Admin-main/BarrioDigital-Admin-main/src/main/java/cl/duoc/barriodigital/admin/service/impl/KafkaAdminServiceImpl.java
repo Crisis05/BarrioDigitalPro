@@ -4,11 +4,13 @@ import cl.duoc.barriodigital.admin.dto.CreateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.dto.KafkaClusterInfoDto;
 import cl.duoc.barriodigital.admin.dto.KafkaConsumerGroupDto;
 import cl.duoc.barriodigital.admin.dto.KafkaTopicInfoDto;
+import cl.duoc.barriodigital.admin.dto.UpdateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.service.KafkaAdminService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.admin.*;
 import org.apache.kafka.common.Node;
+import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.config.TopicConfig;
 import org.springframework.stereotype.Service;
 
@@ -84,6 +86,63 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
         } catch (Exception e) {
             log.error("Error al crear tópico '{}': {}", dto.getName(), e.getMessage());
             throw new RuntimeException("No se pudo crear el tópico en Kafka: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void updateTopic(String topicName, UpdateKafkaTopicDto dto) {
+        log.info("Modificando tópico Kafka '{}' [Particiones: {}, Retención: {}ms, Cleanup: {}]",
+                topicName, dto.getPartitions(), dto.getRetentionMs(), dto.getCleanupPolicy());
+        try {
+            if (dto.getPartitions() != null && dto.getPartitions() > 0) {
+                Map<String, NewPartitions> newPartitions = Collections.singletonMap(
+                        topicName, NewPartitions.increaseTo(dto.getPartitions()));
+                adminClient.createPartitions(newPartitions).all().get(5, TimeUnit.SECONDS);
+            }
+
+            List<AlterConfigOp> ops = new ArrayList<>();
+            if (dto.getRetentionMs() != null) {
+                ops.add(new AlterConfigOp(
+                        new ConfigEntry(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(dto.getRetentionMs())),
+                        AlterConfigOp.OpType.SET));
+            }
+            if (dto.getCleanupPolicy() != null && !dto.getCleanupPolicy().isBlank()) {
+                ops.add(new AlterConfigOp(
+                        new ConfigEntry(TopicConfig.CLEANUP_POLICY_CONFIG, dto.getCleanupPolicy()),
+                        AlterConfigOp.OpType.SET));
+            }
+
+            if (!ops.isEmpty()) {
+                ConfigResource resource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+                adminClient.incrementalAlterConfigs(Collections.singletonMap(resource, ops))
+                        .all().get(5, TimeUnit.SECONDS);
+            }
+            log.info("Tópico Kafka '{}' actualizado exitosamente", topicName);
+        } catch (Exception e) {
+            log.error("Error al modificar tópico '{}': {}", topicName, e.getMessage());
+            throw new RuntimeException("No se pudo modificar el tópico en Kafka: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Map<String, String> getTopicConfig(String topicName) {
+        try {
+            ConfigResource resource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+            Config config = adminClient.describeConfigs(Collections.singletonList(resource))
+                    .all().get(5, TimeUnit.SECONDS).get(resource);
+
+            Map<String, String> result = new TreeMap<>();
+            if (config != null) {
+                for (ConfigEntry entry : config.entries()) {
+                    if (entry.value() != null) {
+                        result.put(entry.name(), entry.value());
+                    }
+                }
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("Error consultando configuración del tópico '{}': {}", topicName, e.getMessage());
+            throw new RuntimeException("Error consultando configuración del tópico: " + e.getMessage(), e);
         }
     }
 

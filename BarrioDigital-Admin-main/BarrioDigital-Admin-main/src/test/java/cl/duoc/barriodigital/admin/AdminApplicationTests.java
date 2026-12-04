@@ -2,6 +2,7 @@ package cl.duoc.barriodigital.admin;
 
 import cl.duoc.barriodigital.admin.dto.CreateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.dto.CreateQueueDto;
+import cl.duoc.barriodigital.admin.dto.UpdateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.service.RabbitAdminService;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.junit.jupiter.api.Test;
@@ -55,5 +56,17 @@ class AdminApplicationTests {
         assertEquals(3, dto.getPartitions());
         assertEquals((short) 1, dto.getReplicationFactor());
         assertEquals(604800000L, dto.getRetentionMs());
+    }
+
+    @Test
+    void testUpdateKafkaTopicValidation() {
+        UpdateKafkaTopicDto dto = UpdateKafkaTopicDto.builder()
+                .partitions(6)
+                .retentionMs(86400000L)
+                .cleanupPolicy("compact")
+                .build();
+        assertEquals(6, dto.getPartitions());
+        assertEquals(86400000L, dto.getRetentionMs());
+        assertEquals("compact", dto.getCleanupPolicy());
     }
 }

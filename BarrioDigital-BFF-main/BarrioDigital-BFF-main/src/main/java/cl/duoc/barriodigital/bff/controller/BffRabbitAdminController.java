@@ -223,6 +223,39 @@ public class BffRabbitAdminController {
         }
     }
 
+    @PutMapping("/kafka/topics/{name}")
+    public ResponseEntity<?> updateKafkaTopic(@PathVariable String name, @RequestBody Map<String, Object> body) {
+        try {
+            String json = restClient.put()
+                    .uri(adminServiceUrl + "/api/admin/kafka/topics/" + name)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(String.class);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json != null ? json : "{}");
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            return ResponseEntity.status(e.getStatusCode()).contentType(MediaType.APPLICATION_JSON).body(e.getResponseBodyAsString());
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("error", "ERROR_UPDATE_KAFKA_TOPIC", "message", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/kafka/topics/{name}/config")
+    public ResponseEntity<?> getKafkaTopicConfig(@PathVariable String name) {
+        try {
+            String json = restClient.get()
+                    .uri(adminServiceUrl + "/api/admin/kafka/topics/" + name + "/config")
+                    .retrieve()
+                    .body(String.class);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(json != null ? json : "{}");
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "KAFKA_UNAVAILABLE", "message", e.getMessage()));
+        }
+    }
+
     @GetMapping("/kafka/consumer-groups")
     public ResponseEntity<?> getKafkaConsumerGroups() {
         try {

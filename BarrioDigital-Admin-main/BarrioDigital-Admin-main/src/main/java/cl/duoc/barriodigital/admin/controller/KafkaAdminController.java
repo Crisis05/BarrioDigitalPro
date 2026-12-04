@@ -4,6 +4,7 @@ import cl.duoc.barriodigital.admin.dto.CreateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.dto.KafkaClusterInfoDto;
 import cl.duoc.barriodigital.admin.dto.KafkaConsumerGroupDto;
 import cl.duoc.barriodigital.admin.dto.KafkaTopicInfoDto;
+import cl.duoc.barriodigital.admin.dto.UpdateKafkaTopicDto;
 import cl.duoc.barriodigital.admin.service.KafkaAdminService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,23 @@ public class KafkaAdminController {
                 "replicationFactor", dto.getReplicationFactor(),
                 "message", "Tópico Kafka creado exitosamente"
         ));
+    }
+
+    @PutMapping("/topics/{topicName}")
+    public ResponseEntity<Map<String, Object>> updateTopic(
+            @PathVariable String topicName,
+            @RequestBody UpdateKafkaTopicDto dto) {
+        kafkaAdminService.updateTopic(topicName, dto);
+        return ResponseEntity.ok(Map.of(
+                "status", "UPDATED",
+                "topic", topicName,
+                "message", "Tópico y configuración Kafka actualizados exitosamente"
+        ));
+    }
+
+    @GetMapping("/topics/{topicName}/config")
+    public ResponseEntity<Map<String, String>> getTopicConfig(@PathVariable String topicName) {
+        return ResponseEntity.ok(kafkaAdminService.getTopicConfig(topicName));
     }
 
     @DeleteMapping("/topics/{topicName}")
