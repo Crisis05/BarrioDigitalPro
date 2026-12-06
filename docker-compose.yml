@@ -277,10 +277,10 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
       KAFKA_REPLICATION_FACTOR: 3
       CATALOG_SERVICE_URL: http://ms-barriodigital-catalog:8082
-      DB_URL: ${REQUESTS_DB_URL:jdbc:h2:mem:requestsdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
-      DB_DRIVER: ${DB_DRIVER:org.h2.Driver}
-      DB_USERNAME: ${DB_USERNAME:sa}
-      DB_PASSWORD: ${DB_PASSWORD:}
+      DB_URL: ${REQUESTS_DB_URL:-jdbc:h2:mem:requestsdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+      DB_DRIVER: ${DB_DRIVER:-org.h2.Driver}
+      DB_USERNAME: ${DB_USERNAME:-sa}
+      DB_PASSWORD: ${DB_PASSWORD:-}
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -305,10 +305,10 @@ services:
       - "8082:8082"
     environment:
       SERVER_PORT: 8082
-      DB_URL: ${CATALOG_DB_URL:jdbc:h2:mem:catalogdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
-      DB_DRIVER: ${DB_DRIVER:org.h2.Driver}
-      DB_USERNAME: ${DB_USERNAME:sa}
-      DB_PASSWORD: ${DB_PASSWORD:}
+      DB_URL: ${CATALOG_DB_URL:-jdbc:h2:mem:catalogdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+      DB_DRIVER: ${DB_DRIVER:-org.h2.Driver}
+      DB_USERNAME: ${DB_USERNAME:-sa}
+      DB_PASSWORD: ${DB_PASSWORD:-}
     networks:
       - barriodigital-net
 
